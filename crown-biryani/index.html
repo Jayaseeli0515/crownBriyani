@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crown Biryani — The King of Biryani · Vadapalani, Chennai</title>
+<meta name="description" content="Crown Biryani, Vadapalani, Chennai. Indian, Chinese, Tandoori, Grill, BBQ and Shawarma. Dine in, combos and party orders. Call 89390 11322.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0b0304">
+<meta property="og:title" content="Crown Biryani — The King of Biryani">
+<meta property="og:description" content="Dum biryani, tandoori, grill, BBQ & shawarma in Vadapalani, Chennai. Call 89390 11322.">
+<meta property="og:image" content="img/big-biryani.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0b0304; --wine:#1c0507; --maroon:#4a0910; --ruby:#8c1220;
+  --gold:#e3b04b; --gold-hi:#f8de93; --gold-lo:#9c6b1c; --cream:#f5e9d1; --muted:#c9b48f;
+  --line:rgba(227,176,75,.22);
+  --serif:'Cinzel',serif; --display:'Cormorant Garamond',serif; --sans:'Manrope',system-ui,sans-serif;
+  --pad:clamp(20px,5vw,72px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--ink);color:var(--cream);font-family:var(--sans);font-size:16px;line-height:1.6;overflow-x:hidden;
+  background:radial-gradient(1200px 800px at 70% -10%,#3a070d 0%,transparent 60%),radial-gradient(900px 700px at 0% 40%,#22050a 0%,transparent 60%),var(--ink)}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+::selection{background:var(--gold);color:var(--ink)}
+
+/* ---------- 3D canvas ---------- */
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+main,header,footer{position:relative;z-index:2}
+
+/* ---------- loader ---------- */
+#loader{position:fixed;inset:0;z-index:100;background:var(--ink);display:grid;place-items:center;transition:opacity .9s ease,visibility .9s}
+#loader.done{opacity:0;visibility:hidden}
+#loader .l-in{text-align:center}
+#loader svg{width:74px;height:74px;animation:bob 1.6s ease-in-out infinite}
+#loader p{font-family:var(--serif);letter-spacing:.5em;font-size:12px;color:var(--gold);margin-top:18px;padding-left:.5em}
+#loader .bar{width:160px;height:1px;background:var(--line);margin:16px auto 0;overflow:hidden}
+#loader .bar i{display:block;height:100%;width:40%;background:var(--gold);animation:slide 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+
+/* ---------- nav ---------- */
+header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  padding:14px var(--pad);transition:background .4s,backdrop-filter .4s,border-color .4s;border-bottom:1px solid transparent}
+header.scrolled{background:rgba(11,3,4,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:700;letter-spacing:.12em;font-size:15px}
+.brand b{color:var(--gold)}
+.brand svg{width:28px;height:28px}
+nav.links{display:flex;gap:28px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+nav.links a{position:relative;transition:color .3s}
+nav.links a:hover{color:var(--gold-hi)}
+nav.links a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .35s}
+nav.links a:hover::after{transform:scaleX(1)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 24px;border-radius:999px;font-weight:600;font-size:14px;letter-spacing:.04em;transition:transform .3s,box-shadow .3s,background .3s}
+.btn-gold{background:linear-gradient(135deg,var(--gold-hi),var(--gold) 45%,var(--gold-lo));color:#2a0a05;box-shadow:0 10px 30px -10px rgba(227,176,75,.6),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 16px 40px -10px rgba(227,176,75,.75),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn-ghost{border:1px solid var(--line);color:var(--cream);background:rgba(255,255,255,.02)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold-hi)}
+.btn svg{width:16px;height:16px}
+.nav-call{padding:10px 18px;font-size:13px}
+.burger{display:none;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;place-items:center}
+.burger span{display:block;width:16px;height:1px;background:var(--gold);box-shadow:0 5px 0 var(--gold),0 -5px 0 var(--gold)}
+.drawer{position:fixed;inset:0;z-index:60;background:rgba(11,3,4,.96);backdrop-filter:blur(10px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;
+  opacity:0;visibility:hidden;transition:.4s}
+.drawer.open{opacity:1;visibility:visible}
+.drawer a{font-family:var(--serif);font-size:24px;letter-spacing:.1em}
+.drawer .x{position:absolute;top:18px;right:var(--pad);font-size:30px;color:var(--gold)}
+
+/* ---------- shared ---------- */
+section{position:relative;padding:clamp(80px,12vw,150px) var(--pad)}
+.eyebrow{display:inline-flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+.eyebrow::before{content:"";width:34px;height:1px;background:var(--gold)}
+h2.title{font-family:var(--serif);font-weight:700;font-size:clamp(34px,5.6vw,72px);line-height:1.04;letter-spacing:.01em;margin:18px 0 18px}
+h2.title em{font-family:var(--display);font-style:italic;font-weight:500;color:var(--gold-hi);letter-spacing:0}
+.lede{font-family:var(--display);font-size:clamp(19px,2vw,24px);color:var(--muted);max-width:620px;line-height:1.45}
+.gold-text{background:linear-gradient(180deg,var(--gold-hi) 10%,var(--gold) 55%,var(--gold-lo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 1.1s cubic-bezier(.2,.7,.2,1),transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.divider{display:flex;align-items:center;gap:14px;color:var(--gold);justify-content:center;margin:0 auto}
+.divider::before,.divider::after{content:"";height:1px;width:80px;background:linear-gradient(90deg,transparent,var(--gold))}
+.divider::after{transform:scaleX(-1)}
+
+/* ---------- hero ---------- */
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-top:120px}
+.hero-inner{max-width:640px}
+.hero .place{font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--muted);display:flex;gap:14px;align-items:center}
+.hero .place img{width:44px;height:44px;border-radius:50%}
+.hero h1{font-family:var(--serif);font-weight:900;line-height:.92;margin:26px 0 8px;font-size:clamp(56px,10vw,150px);letter-spacing:.02em}
+.hero h1 small{display:block;font-weight:500;font-size:.34em;letter-spacing:.42em;color:var(--cream);margin-bottom:.4em}
+.hero .tag{font-family:var(--display);font-style:italic;font-size:clamp(24px,3vw,36px);color:var(--gold-hi)}
+.cuisines{margin:26px 0 38px;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+.cuisines span+span::before{content:"✦";color:var(--gold);margin-right:18px;font-size:9px;vertical-align:2px}
+.cta{display:flex;flex-wrap:wrap;gap:14px}
+.scroll-cue{position:absolute;bottom:34px;left:var(--pad);display:flex;align-items:center;gap:14px;font-size:11px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase}
+.scroll-cue i{width:1px;height:46px;background:linear-gradient(var(--gold),transparent);animation:cue 2s ease-in-out infinite;transform-origin:top}
+@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(0);transform-origin:bottom}}
+.hero-stats{position:absolute;right:var(--pad);bottom:34px;display:flex;gap:36px}
+.hero-stats div{text-align:right}
+.hero-stats b{display:block;font-family:var(--serif);font-size:28px;color:var(--gold-hi)}
+.hero-stats span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+
+/* marquee */
+.marquee{position:relative;z-index:2;border-block:1px solid var(--line);background:rgba(11,3,4,.6);backdrop-filter:blur(6px);overflow:hidden;padding:18px 0}
+.marquee .track{display:flex;gap:46px;width:max-content;animation:mq 40s linear infinite;font-family:var(--serif);font-size:clamp(18px,2.4vw,26px);letter-spacing:.14em;white-space:nowrap}
+.marquee .track span{display:flex;align-items:center;gap:46px}
+.marquee .track span::after{content:"♛";color:var(--gold);font-size:.8em}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ---------- signature 3D ring ---------- */
+.sig{text-align:center;overflow:hidden}
+.sig .lede{margin:0 auto}
+.stage{position:relative;height:clamp(420px,58vw,560px);perspective:1400px;margin-top:40px;cursor:grab;touch-action:pan-y;user-select:none}
+.stage:active{cursor:grabbing}
+.ring{position:absolute;left:50%;top:46%;transform-style:preserve-3d;width:0;height:0}
+.ring .card{position:absolute;width:var(--cw);left:calc(var(--cw)/-2);top:calc(var(--cw)*-.68);backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:22px;padding:18px 18px 20px;background:linear-gradient(160deg,rgba(90,14,22,.92),rgba(24,5,7,.95));border:1px solid var(--line);
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.8),inset 0 1px 0 rgba(248,222,147,.15)}
+.ring .card img{width:100%;aspect-ratio:1.25;object-fit:contain;filter:drop-shadow(0 18px 20px rgba(0,0,0,.6))}
+.ring .card h3{font-family:var(--serif);font-size:16px;letter-spacing:.06em;margin-top:10px}
+.ring .card p{font-family:var(--display);font-size:22px;color:var(--gold-hi)}
+.stage-hint{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin-top:-10px}
+.floor{position:absolute;left:50%;bottom:6%;width:min(900px,90%);height:80px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(227,176,75,.22),transparent);filter:blur(10px)}
+
+/* ---------- menu ---------- */
+.menu-wrap{background:linear-gradient(180deg,rgba(11,3,4,0),rgba(11,3,4,.88) 12%,rgba(11,3,4,.88) 88%,rgba(11,3,4,0))}
+.menu-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px}
+.search{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:999px;padding:12px 20px;min-width:min(320px,100%);background:rgba(255,255,255,.02)}
+.search input{background:none;border:0;outline:0;color:var(--cream);font:inherit;width:100%}
+.search input::placeholder{color:#8a7a60}
+.search svg{width:16px;height:16px;color:var(--gold);flex:none}
+.tabs{display:flex;gap:10px;overflow-x:auto;margin:40px 0 36px;padding-bottom:8px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:10px 20px;border:1px solid var(--line);border-radius:999px;font-size:13px;letter-spacing:.08em;color:var(--muted);transition:.3s;white-space:nowrap}
+.tab:hover{color:var(--cream);border-color:rgba(227,176,75,.5)}
+.tab.on{background:linear-gradient(135deg,var(--gold-hi),var(--gold));color:#2a0a05;border-color:transparent;font-weight:600}
+.panel{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:clamp(24px,5vw,70px);align-items:start}
+.panel-visual{position:sticky;top:110px;perspective:1000px}
+.tilt{transform-style:preserve-3d;transition:transform .25s ease-out;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.plate{position:relative;border-radius:28px;aspect-ratio:1;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 45%,rgba(140,18,32,.55),rgba(28,5,7,.9) 70%);border:1px solid var(--line);overflow:hidden}
+.plate::before{content:"";position:absolute;inset:8%;border-radius:50%;border:1px dashed rgba(227,176,75,.25);animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.plate img{width:78%;transform:translateZ(60px);filter:drop-shadow(0 30px 30px rgba(0,0,0,.7));transition:opacity .4s,transform .6s}
+.plate .cap{position:absolute;left:24px;bottom:20px;transform:translateZ(40px);font-family:var(--serif);font-size:13px;letter-spacing:.2em;color:var(--gold)}
+.groups{display:grid;gap:40px}
+.group h3{font-family:var(--serif);font-size:22px;letter-spacing:.08em;color:var(--gold-hi);display:flex;align-items:baseline;gap:12px}
+.group h3 small{font-family:var(--sans);font-size:11px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+.group .note{font-family:var(--display);font-style:italic;color:var(--muted);font-size:17px;margin-top:2px}
+.items{list-style:none;margin-top:14px}
+.items li{display:flex;align-items:baseline;gap:12px;padding:11px 6px;border-bottom:1px solid rgba(227,176,75,.1);transition:background .3s,padding .3s;border-radius:6px}
+.items li:hover{background:rgba(227,176,75,.06);padding-left:12px}
+.items .n{font-size:15.5px}
+.items .n small{color:var(--muted);font-size:12.5px;margin-left:6px}
+.items .d{flex:1;border-bottom:1px dotted rgba(227,176,75,.35);transform:translateY(-4px)}
+.items .p{font-family:var(--display);font-size:20px;font-weight:600;color:var(--gold-hi);white-space:nowrap}
+mark{background:rgba(227,176,75,.3);color:inherit;border-radius:3px;padding:0 2px}
+.group h3 .gp{margin-left:auto;font-family:var(--display);font-size:24px;font-weight:600;color:var(--gold-hi);letter-spacing:0;white-space:nowrap}
+.group h3{flex-wrap:wrap}
+.items li.inc{padding:7px 6px}
+.items li.inc .n::before{content:"♛";color:var(--gold);font-size:11px;margin-right:10px;opacity:.8}
+.bucket{margin-top:70px}
+.bucket-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
+.bucket-head h3{font-family:var(--serif);font-size:clamp(28px,3.6vw,44px)}
+.bucket-head h3 em{font-family:var(--display);color:var(--gold-hi)}
+.bucket-head p{color:var(--muted);font-family:var(--display);font-size:19px}
+.bucket-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:26px}
+.bcol{border:1px solid var(--line);border-radius:26px;padding:24px;background:linear-gradient(160deg,rgba(74,9,16,.85),rgba(16,3,5,.92));backdrop-filter:blur(6px)}
+.bcol h4{display:inline-block;font-family:var(--serif);font-size:20px;letter-spacing:.1em;color:#2a0a05;background:linear-gradient(135deg,var(--gold-hi),var(--gold));padding:6px 18px;border-radius:999px;margin-bottom:12px}
+.btier{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:14px 4px;border-bottom:1px solid rgba(227,176,75,.12);transition:background .3s}
+.btier:last-child{border-bottom:0}
+.btier:hover{background:rgba(227,176,75,.05)}
+.btier .kg{font-family:var(--serif);font-weight:900;font-size:40px;line-height:1;color:var(--gold-hi);min-width:74px}
+.btier .kg small{font-size:14px;letter-spacing:.1em;font-weight:700;margin-left:2px}
+.btier b{display:block;font-family:var(--serif);font-size:14px;letter-spacing:.14em}
+.btier span{font-size:13.5px;color:var(--muted)}
+.btier .price{font-size:28px}
+@media (max-width:760px){.bucket-grid{grid-template-columns:1fr}}
+.empty{color:var(--muted);font-family:var(--display);font-size:20px;font-style:italic;padding:20px 0}
+
+/* ---------- combos flip ---------- */
+.combos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px;margin-top:56px}
+.flip{perspective:1200px;height:400px;cursor:pointer}
+.flip-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.3,.8,.2,1)}
+.flip.on .flip-in{transform:rotateY(180deg)}
+@media (hover:hover){.flip:hover .flip-in{transform:rotateY(180deg)}}
+.face{position:absolute;inset:0;border-radius:24px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border:1px solid var(--line);padding:24px;display:flex;flex-direction:column}
+.front{background:radial-gradient(circle at 50% 30%,rgba(140,18,32,.6),rgba(20,4,6,.96) 70%)}
+.front .num{font-family:var(--serif);font-size:12px;letter-spacing:.3em;color:var(--gold)}
+.front img{flex:1;min-height:0;object-fit:contain;margin:10px 0;filter:drop-shadow(0 24px 24px rgba(0,0,0,.6))}
+.front h3{font-family:var(--serif);font-size:20px;letter-spacing:.04em}
+.front .meta{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}
+.front .meta span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.price{font-family:var(--display);font-size:30px;font-weight:600;color:var(--gold-hi)}
+.back{transform:rotateY(180deg);background:linear-gradient(160deg,#f6dd92,#d9a441 55%,#a87422);color:#2a0a05}
+.back .num{font-family:var(--serif);font-size:12px;letter-spacing:.3em}
+.back h3{font-family:var(--serif);font-size:22px;margin:6px 0 14px}
+.back ul{list-style:none;flex:1}
+.back li{padding:8px 0;border-bottom:1px solid rgba(42,10,5,.18);font-weight:500;display:flex;gap:10px}
+.back li::before{content:"♛";font-size:11px;opacity:.6;transform:translateY(3px)}
+.back .price{color:#2a0a05}
+.flip-hint{font-size:11px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase;text-align:right}
+.platter{margin-top:22px;display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center;border:1px solid var(--line);border-radius:24px;padding:24px 30px;
+  background:linear-gradient(110deg,rgba(140,18,32,.45),rgba(20,4,6,.85))}
+.platter img{width:130px}
+.platter h3{font-family:var(--serif);font-size:22px;color:var(--gold-hi)}
+.platter p{color:var(--muted)}
+
+/* ---------- grill ---------- */
+.grill{overflow:hidden}
+.grill-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(30px,6vw,90px);align-items:center}
+.grill-visual{position:relative;perspective:1000px}
+.ember-plate{position:relative;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle,rgba(255,120,30,.28),rgba(140,18,32,.25) 45%,transparent 70%)}
+.ember-plate img.main{width:82%;filter:drop-shadow(0 30px 40px rgba(0,0,0,.7));transform:translateZ(50px)}
+.ember-plate img.fire{position:absolute;bottom:4%;width:100%;mix-blend-mode:screen;opacity:.9}
+.ember-plate .orb{position:absolute;border-radius:50%;filter:drop-shadow(0 18px 18px rgba(0,0,0,.6));transform:translateZ(90px)}
+.grill-list{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:36px}
+.mini{border:1px solid var(--line);border-radius:18px;padding:16px 18px;background:rgba(20,4,6,.6);backdrop-filter:blur(6px)}
+.mini h4{font-family:var(--serif);font-size:14px;letter-spacing:.12em;color:var(--gold);margin-bottom:8px}
+.mini div{display:flex;justify-content:space-between;font-size:14.5px;padding:3px 0}
+.mini div b{font-family:var(--display);font-size:18px;color:var(--gold-hi)}
+.badge-live{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(255,90,30,.15);border:1px solid rgba(255,120,40,.4);color:#ffb37a;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+.badge-live i{width:8px;height:8px;border-radius:50%;background:#ff7a2e;box-shadow:0 0 12px #ff7a2e;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.3}}
+
+/* ---------- daily ---------- */
+.daily-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:56px}
+.dcard{position:relative;border-radius:28px;border:1px solid var(--line);padding:clamp(24px,3vw,40px);overflow:hidden;
+  background:linear-gradient(160deg,rgba(74,9,16,.85),rgba(16,3,5,.92))}
+.dcard .when{display:inline-block;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink);background:var(--gold);padding:6px 14px;border-radius:999px;font-weight:700}
+.dcard h3{font-family:var(--serif);font-size:clamp(26px,3vw,38px);margin:16px 0 6px}
+.dcard h3 em{font-family:var(--display);color:var(--gold-hi)}
+.meals-img{width:min(380px,90%);margin:20px auto 10px;filter:drop-shadow(0 30px 30px rgba(0,0,0,.6));border-radius:50%}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13.5px;background:rgba(255,255,255,.02)}
+.tiffin{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.tiffin figure{border-radius:16px;overflow:hidden;position:relative;border:1px solid var(--line);perspective:600px}
+.tiffin img{width:100%;aspect-ratio:1;object-fit:cover;transition:transform .6s}
+.tiffin figure:hover img{transform:scale(1.08)}
+.tiffin figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;background:linear-gradient(transparent,rgba(11,3,4,.95));font-family:var(--serif);font-size:13px;letter-spacing:.1em;text-align:center}
+
+/* ---------- events ---------- */
+.events{text-align:center}
+.events .lede{margin:0 auto}
+.occasions{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:56px auto 0;max-width:1080px;perspective:1200px}
+.occ{border:1px solid var(--line);border-radius:22px;padding:30px 20px;background:linear-gradient(160deg,rgba(74,9,16,.7),rgba(16,3,5,.85));backdrop-filter:blur(6px)}
+.occ svg{width:34px;height:34px;color:var(--gold);margin:0 auto 14px}
+.occ h4{font-family:var(--serif);font-size:16px;letter-spacing:.08em}
+.partner{margin-top:40px;font-family:var(--display);font-style:italic;font-size:19px;color:var(--muted)}
+.partner b{color:var(--gold-hi);font-style:normal;font-family:var(--serif);font-size:15px;letter-spacing:.06em}
+.big-phone{display:inline-flex;align-items:center;gap:18px;margin-top:34px;font-family:var(--serif);font-size:clamp(34px,6vw,64px);letter-spacing:.04em}
+.big-phone svg{width:.7em;height:.7em;color:var(--gold)}
+
+/* ---------- visit ---------- */
+.visit-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,5vw,70px);align-items:stretch}
+.info{border:1px solid var(--line);border-radius:28px;padding:clamp(24px,3.4vw,44px);background:rgba(16,3,5,.82);backdrop-filter:blur(8px)}
+.info dl{display:grid;gap:22px;margin-top:22px}
+.info dt{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.info dd{font-family:var(--display);font-size:22px;line-height:1.35}
+.qr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.qr{border:1px solid var(--line);border-radius:22px;padding:16px;text-align:center;background:rgba(16,3,5,.82);backdrop-filter:blur(8px);transition:transform .4s}
+.qr:hover{transform:translateY(-6px) rotateX(6deg)}
+.qr img{background:#fff;border-radius:12px;padding:8px;width:100%;aspect-ratio:1;object-fit:contain}
+.qr span{display:block;margin-top:10px;font-family:var(--serif);font-size:13px;letter-spacing:.16em}
+.map-card{margin-top:16px;border:1px solid var(--line);border-radius:22px;padding:22px;display:flex;justify-content:space-between;align-items:center;gap:16px;
+  background:linear-gradient(120deg,rgba(140,18,32,.5),rgba(16,3,5,.85))}
+.map-card p{font-family:var(--display);font-size:19px}
+
+footer{border-top:1px solid var(--line);padding:40px var(--pad) 50px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;color:var(--muted);font-size:13px;background:rgba(11,3,4,.9)}
+footer .brand{color:var(--cream)}
+
+/* mobile call bar */
+.callbar{display:none}
+
+@media (max-width:960px){
+  nav.links,.nav-call{display:none}
+  .burger{display:grid}
+  .panel,.grill-grid,.daily-grid,.visit-grid{grid-template-columns:1fr}
+  .panel-visual{position:relative;top:0;max-width:420px;width:100%;margin:0 auto}
+  .hero{justify-content:flex-end;padding-bottom:70px;padding-top:46vh}
+  .hero-stats{display:none}
+  .occasions{grid-template-columns:1fr 1fr}
+  .platter{grid-template-columns:1fr;text-align:center}
+  .platter img{margin:0 auto}
+  .callbar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:40;gap:10px;transform:translateY(120%);transition:transform .5s}
+  .callbar.show{transform:none}
+  .callbar a{flex:1;justify-content:center}
+  footer{padding-bottom:100px}
+}
+@media (max-width:560px){
+  .grill-list{grid-template-columns:1fr}
+  .tiffin{grid-template-columns:repeat(2,1fr)}
+  .qr-grid{gap:10px}
+  .qr{padding:10px}
+  .qr span{font-size:11px;letter-spacing:.08em}
+  .scroll-cue{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+
+<div id="loader"><div class="l-in">
+  <svg viewBox="0 0 64 64" fill="none"><path d="M8 46 4 18l15 13 13-21 13 21 15-13-4 28Z" fill="url(#lg)" stroke="#f8de93" stroke-width="1.2"/><rect x="8" y="48" width="48" height="7" rx="2" fill="url(#lg)"/><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8de93"/><stop offset="1" stop-color="#9c6b1c"/></linearGradient></defs></svg>
+  <p>CROWN BIRYANI</p><div class="bar"><i></i></div>
+</div></div>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="grain"></div>
+
+<header id="top">
+  <a class="brand" href="#home"><svg viewBox="0 0 64 64"><path d="M8 46 4 18l15 13 13-21 13 21 15-13-4 28Z" fill="#e3b04b"/><rect x="8" y="48" width="48" height="7" rx="2" fill="#e3b04b"/></svg>CROWN <b>BIRYANI</b></a>
+  <nav class="links">
+    <a href="#signature">Signature</a><a href="#menu">Menu</a><a href="#combos">Combos</a><a href="#grill">Live Grill</a><a href="#daily">Daily</a><a href="#events">Events</a><a href="#visit">Visit</a>
+  </nav>
+  <a class="btn btn-gold nav-call" href="tel:+918939011322"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>89390 11322</a>
+  <button class="burger" aria-label="Open menu" id="burger"><span></span></button>
+</header>
+<div class="drawer" id="drawer">
+  <button class="x" id="dx" aria-label="Close">×</button>
+  <a href="#signature">Signature</a><a href="#menu">Menu</a><a href="#combos">Combos</a><a href="#grill">Live Grill</a><a href="#daily">Daily</a><a href="#events">Events</a><a href="#visit">Visit</a>
+</div>
+
+<main>
+<!-- HERO -->
+<section class="hero" id="home" data-crown="hero">
+  <div class="hero-inner">
+    <div class="place reveal"><img src="img/halal.webp" alt="100% Halal food certified">Vadapalani · Chennai</div>
+    <h1 class="reveal"><small>CROWN</small><span class="gold-text">BIRYANI</span></h1>
+    <p class="tag reveal">The King of Biryani</p>
+    <div class="cuisines reveal"><span>Indian</span><span>Chinese</span><span>Tandoori</span><span>Grill</span><span>BBQ</span><span>Shawarma</span></div>
+    <div class="cta reveal">
+      <a class="btn btn-gold" href="#menu">Explore the menu</a>
+      <a class="btn btn-ghost" href="tel:+918939011322">Call 89390 11322</a>
+    </div>
+  </div>
+  <div class="scroll-cue"><i></i>Scroll</div>
+  <div class="hero-stats">
+    <div><b>14</b><span>Biryanis</span></div>
+    <div><b>8</b><span>Crown combos</span></div>
+    <div><b>100%</b><span>Halal</span></div>
+  </div>
+</section>
+
+<div class="marquee"><div class="track" id="mq"></div></div>
+
+<!-- SIGNATURE -->
+<section class="sig" id="signature" data-crown="side">
+  <span class="eyebrow reveal">The Royal Collection</span>
+  <h2 class="title reveal">Signature <em>biryanis</em></h2>
+  <p class="lede reveal">Slow‑layered dum biryani, crowned with thokku, chukka, grill and fry. Drag to turn the table.</p>
+  <div class="stage" id="stage"><div class="floor"></div><div class="ring" id="ring"></div></div>
+  <p class="stage-hint">← Drag to rotate →</p>
+</section>
+
+<!-- MENU -->
+<section class="menu-wrap" id="menu" data-crown="far">
+  <div class="menu-head">
+    <div>
+      <span class="eyebrow reveal">Dine‑in menu</span>
+      <h2 class="title reveal">The <em>royal</em> menu</h2>
+      <p class="lede reveal">Every dish and price from our dine‑in card, from soups to sizzlers.</p>
+    </div>
+    <label class="search reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search a dish… e.g. prawn"></label>
+  </div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="panel">
+    <div class="panel-visual"><div class="tilt" data-tilt><div class="plate"><img id="pimg" src="img/chicken-biryani.webp" alt=""><span class="cap" id="pcap">BIRYANI</span></div></div></div>
+    <div class="groups" id="groups"></div>
+  </div>
+</section>
+
+<!-- COMBOS -->
+<section id="combos" data-crown="side-l">
+  <span class="eyebrow reveal">Feasts for the court</span>
+  <h2 class="title reveal">Crown <em>combos</em></h2>
+  <p class="lede reveal">Curated feasts for one, two or four, plus bucket biryani for the whole family. Hover or tap a card to reveal what's on the plate.</p>
+  <div class="combos-grid" id="combosGrid"></div>
+  <div class="platter reveal">
+    <img src="img/crab-lollipop.webp" alt="Crab lollipop">
+    <div><h3>Quick Crab Platter</h3><p>Prawn (2) · Crab Lollipop (2) · Fish (2) · Chicken Wings (2) · Popcorn Chicken (15) · French Fries · Cool drink (1 bottle)</p></div>
+    <div class="price">₹450</div>
+  </div>
+  <div class="bucket" id="bucket">
+    <div class="bucket-head reveal"><h3>Bucket <em>biryani</em></h3><p>For family and friends · raita, brinjal &amp; sweet in every bucket</p></div>
+    <div class="bucket-grid" id="bucketGrid"></div>
+  </div>
+</section>
+
+<!-- GRILL -->
+<section class="grill" id="grill" data-crown="far">
+  <div class="grill-grid">
+    <div class="grill-visual reveal"><div class="tilt" data-tilt>
+      <div class="ember-plate">
+        <img class="fire" src="img/fire.webp" alt="">
+        <img class="main" src="img/full-grill.webp" alt="Full grill chicken">
+        <img class="orb" src="img/seekh-kebab.webp" alt="" style="width:34%;left:-2%;top:6%">
+        <img class="orb" src="img/grill-prawn.webp" alt="" style="width:30%;right:0;top:-2%;border-radius:20px">
+        <img class="orb" src="img/paneer-tikka.webp" alt="" style="width:20%;right:4%;bottom:18%">
+      </div>
+    </div></div>
+    <div>
+      <span class="badge-live reveal"><i></i>Live on your table</span>
+      <h2 class="title reveal">Fire, smoke &amp; <em>the grill</em></h2>
+      <p class="lede reveal">Enjoy live grill and barbeque dishes served on the table. Allow about 10 minutes — the best things take a little fire.</p>
+      <div class="platter reveal" style="margin-top:28px">
+        <img src="img/chicken-tikka.webp" alt="Chicken tikka">
+        <div><h3>Crown Barbeque Platter</h3><p>Fish (5) · Prawn (5) · Chicken Tikka (5)</p></div>
+        <div class="price">₹650</div>
+      </div>
+      <div class="grill-list reveal">
+        <div class="mini"><h4>GRILL · TANDOORI · BBQ</h4><div>Quarter<b>₹140</b></div><div>Half<b>₹280</b></div><div>Full<b>₹480</b></div></div>
+        <div class="mini"><h4>TIKKA (5 PCS)</h4><div>Chicken Tikka<b>₹160</b></div><div>Hariyali Tikka<b>₹160</b></div><div>Malai Tikka<b>₹160</b></div></div>
+        <div class="mini"><h4>SEEKH KEBAB (3 PCS)</h4><div>Chicken<b>₹200</b></div><div>Mutton<b>₹230</b></div></div>
+        <div class="mini"><h4>BARBEQUE SEA FOOD</h4><div>Fish (4 pcs)<b>₹200</b></div><div>Prawn (5 pcs)<b>₹200</b></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DAILY -->
+<section id="daily" data-crown="side">
+  <span class="eyebrow reveal">Every day at Crown</span>
+  <h2 class="title reveal">Meals &amp; <em>evening dining</em></h2>
+  <div class="daily-grid">
+    <article class="dcard reveal">
+      <span class="when">Afternoon &amp; Night</span>
+      <h3>Non‑veg <em>meals</em> <span class="price" style="float:right">₹199</span></h3>
+      <p class="lede" style="font-size:19px">A full South Indian non‑veg meal on one plate.</p>
+      <img class="meals-img" src="img/meals.webp" alt="Meals plate with rice, chicken 65, fish and gravies">
+      <div class="chips"><span class="chip">White rice</span><span class="chip">Chicken 65 · 3 pcs</span><span class="chip">Fish · 1 pc</span><span class="chip">Chicken gravy</span><span class="chip">Fish gravy</span><span class="chip">Rasam</span></div>
+    </article>
+    <article class="dcard reveal">
+      <span class="when">7:00 – 12:30</span>
+      <h3>Evening <em>dining</em></h3>
+      <p class="lede" style="font-size:19px">Kari dosa, podi dosa, ghee roast and Chennai's favourite tiffin, alongside chicken fried rice and chilli chicken.</p>
+      <div class="tiffin">
+        <figure><img src="img/dosa.webp" alt="Dosa"><figcaption>Dosa</figcaption></figure>
+        <figure><img src="img/idly.webp" alt="Idly"><figcaption>Idly</figcaption></figure>
+        <figure><img src="img/idiyappam.webp" alt="Idiyappam"><figcaption>Idiyappam</figcaption></figure>
+        <figure><img src="img/chapati.webp" alt="Chapati"><figcaption>Chapati</figcaption></figure>
+        <figure><img src="img/parotta.webp" alt="Parotta"><figcaption>Parotta</figcaption></figure>
+        <figure><img src="img/chilli-chicken.webp" alt="Chilli chicken"><figcaption>Chilli Chicken</figcaption></figure>
+      </div>
+      <div class="chips"><span class="chip">Kari Dosa</span><span class="chip">Podi Dosa</span><span class="chip">Ghee Roast</span><span class="chip">Chicken Fried Rice</span></div>
+    </article>
+  </div>
+</section>
+
+<!-- EVENTS -->
+<section class="events" id="events" data-crown="center">
+  <span class="eyebrow reveal">Orders are undertaken</span>
+  <h2 class="title reveal">A feast fit for <em>every occasion</em></h2>
+  <p class="lede reveal">From intimate gatherings to grand celebrations, we cater biryani and more for your guests.</p>
+  <div class="occasions">
+    <div class="occ reveal tilt" data-tilt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 21h14M7 21V11h10v10M9 11V8m3 3V7m3 4V8"/><path d="M9 6a1 1 0 1 0 0-.1M12 5a1 1 0 1 0 0-.1M15 6a1 1 0 1 0 0-.1"/></svg><h4>Parties</h4></div>
+    <div class="occ reveal tilt" data-tilt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="m10 4 2 3 2-3"/></svg><h4>Wedding Events</h4></div>
+    <div class="occ reveal tilt" data-tilt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg><h4>Corporate Events</h4></div>
+    <div class="occ reveal tilt" data-tilt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m3 11 9-7 9 7M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><h4>House Warming</h4></div>
+    <div class="occ reveal tilt" data-tilt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3v18M7 8h10"/></svg><h4>Baptism &amp; Holy Communion</h4></div>
+    <div class="occ reveal tilt" data-tilt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7Z"/></svg><h4>All Special Occasions</h4></div>
+  </div>
+  <a class="big-phone reveal" href="tel:+918939011322"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span class="gold-text">89390 11322</span></a>
+  <p class="partner reveal">Association partner · <b>Darbar Restaurant</b>, Alsa Mall, Egmore, Chennai</p>
+</section>
+
+<!-- VISIT -->
+<section id="visit" data-crown="side-l">
+  <div class="visit-grid">
+    <div class="info reveal">
+      <span class="eyebrow">Visit the palace</span>
+      <h2 class="title" style="font-size:clamp(32px,4.4vw,56px)">Find <em>us</em></h2>
+      <dl>
+        <div><dt>Address</dt><dd>No. 7, Sivankovil Street, 100ft Road,<br>Near Putturkattu Signal, Vadapalani,<br>Chennai – 600 026</dd></div>
+        <div><dt>Hours</dt><dd>Shop time 11 AM to 12.30 PM<br><span style="color:var(--muted);font-size:18px">Evening dining 7.00 to 12.30</span></dd></div>
+        <div><dt>Call &amp; party orders</dt><dd><a href="tel:+918939011322" class="gold-text" style="font-family:var(--serif);font-size:28px">89390 11322</a></dd></div>
+      </dl>
+    </div>
+    <div class="reveal">
+      <div class="qr-grid">
+        <div class="qr"><img src="img/qr-zomato.webp" alt="Zomato QR code"><span>ZOMATO</span></div>
+        <div class="qr"><img src="img/qr-swiggy.webp" alt="Swiggy QR code"><span>SWIGGY</span></div>
+        <div class="qr"><img src="img/qr-location.webp" alt="Location QR code"><span>LOCATION</span></div>
+      </div>
+      <div class="map-card">
+        <p>Order online on Zomato &amp; Swiggy, or scan for directions.</p>
+        <a class="btn btn-gold" href="https://www.google.com/maps/search/?api=1&query=Crown+Biryani+Sivankovil+Street+Vadapalani+Chennai" target="_blank" rel="noopener">Directions</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="brand"><svg viewBox="0 0 64 64"><path d="M8 46 4 18l15 13 13-21 13 21 15-13-4 28Z" fill="#e3b04b"/><rect x="8" y="48" width="48" height="7" rx="2" fill="#e3b04b"/></svg>CROWN <b>BIRYANI</b></div>
+  <div>Indian · Chinese · Tandoori · Grill · BBQ · Shawarma — 100% Halal</div>
+  <div>© Crown Biryani, Vadapalani, Chennai</div>
+</footer>
+
+<div class="callbar" id="callbar">
+  <a class="btn btn-gold" href="tel:+918939011322">Call 89390 11322</a>
+  <a class="btn btn-ghost" style="background:rgba(11,3,4,.85)" href="#menu">Menu</a>
+</div>
+
+<script>
+/* ================= DATA (from the Crown Biryani dine-in menu) ================= */
+const MENU = [
+ {id:'biryani',label:'Biryani',img:'chicken-biryani',groups:[
+  {t:'Main Course',note:'Served with raita, bread halwa, brinjal, egg & kesari',items:[['Chicken Biryani',230],['Mutton Biryani',330]]},
+  {t:'Combo Biryani',items:[['Grill Biryani',290],['Lollipop Biryani','3 pcs',280],['Chicken 65 Biryani','5 pcs',270],['Tandoori Biryani',290],['Mutton Chukka Biryani',420],['Kadal Nandu Thokku (Crab) Biryani',399],['Prawn Thokku Biryani',399],['Fish Fry Biryani',399],['Leg Drumstick Biryani',320],['Chicken Thokku Biryani',360],['Kaadai 65 Biryani',320],['Kebab Biryani',399],['Egg Biryani',180],['Plain Biryani',150]]}]},
+ {id:'starters',label:'Starters',img:'tandoori',groups:[
+  {t:'Soup',items:[['Chicken Clear Soup',130],['Nandu Milagu Soup',150],['Mutton Nenju Elumbu Soup',150],['Veg Clear Soup',100],['Mushroom Soup',120]]},
+  {t:'Chicken',items:[['Chicken 65','8 pcs',180],['Chicken Lollipop','6 pcs',220],['Chilli Chicken',200],['Garlic Chicken',220],['Ginger Chicken',220],['Pepper Chicken',220],['Dragon Chicken',250],['Chicken Manchurian',200],['Chicken Drumstick','3 pcs',260],['Kaadai 65',180],['Korean Lemon Chicken',250]]},
+  {t:'Mutton',items:[['Mutton Chukka',299],['Mutton Pepper Masala',299],['Mutton Garlic Masala',299]]},
+  {t:'Egg',items:[['Egg Podimas',70],['Egg Omelette',60],['Boiled Egg',20]]}]},
+ {id:'seafood',label:'Sea Food',img:'prawn-plate',groups:[
+  {t:'Sea Food',items:[['Fish Fry','1 pc',199],['Punjabi Prawn',250],['Pepper Prawn',250],['Prawn 65',250],['Crab Lollipop','5 pcs',200],['Fish Finger','5 pcs',200],['Nethili Fry',250],['Vanjaram Fry',290],['Full Fish',650],['Kadal Nandu Dry (Crab)',270],['Chilli Fish',290],['Fish Manchurian',290]]}]},
+ {id:'grill',label:'Grill & BBQ',img:'full-grill',groups:[
+  {t:'Grill · Tandoori · BBQ Chicken',items:[['One Quarter',140],['Half',280],['Full',480]]},
+  {t:'Barbeque Sea Food',items:[['Fish','4 pcs',200],['Prawn','5 pcs',200]]},
+  {t:'Crown Barbeque Platter',note:'Fish (5 pcs), Prawn (5 pcs), Chicken Tikka (5 pcs)',items:[['Crown Barbeque Platter',650]]},
+  {t:'Kebab',items:[['Chicken Seekh Kebab','3 pcs',200],['Mutton Seekh Kebab','3 pcs',230]]},
+  {t:'Tikka',items:[['Chicken Tikka','5 pcs',160],['Hariyali Tikka','5 pcs',160],['Malai Tikka','5 pcs',160]]},
+  {t:'Veg Barbeque',items:[['Paneer','6 pcs',150],['Mushroom','6 pcs',150]]}]},
+ {id:'shawarma',label:'Shawarma',img:'chicken-tikka',groups:[
+  {t:'Shawarma',items:[['Regular',100],['Special',140],['Peri Peri',140],['Mexican',140],['Spicy',140],['Jumbo Plate Shawarma',170]]}]},
+ {id:'rice',label:'Rice & Noodles',img:'mixed-fried-rice',groups:[
+  {t:'Non‑Veg Fried Rice',items:[['Egg Fried Rice',150],['Chicken Fried Rice',200],['Chicken Noodles',200],['Chicken Schezwan Rice / Noodles',220],['Prawn Fried Rice',320],['Fish Fried Rice',320],['Mutton Fried Rice',320],['Mixed Rice / Noodles','chicken · mutton · prawn',350]]},
+  {t:'Veg Fried Rice',items:[['Paneer Fried Rice / Noodles',190],['Mushroom Fried Rice / Noodles',190],['Gobi Fried Rice / Noodles',150],['Mixed Veg Rice / Noodles',250],['Veg Schezwan Rice / Noodles',160]]}]},
+ {id:'gravy',label:'Gravy',img:'mutton-gravy',groups:[
+  {t:'Non‑Veg Gravy',items:[['Chicken Butter Masala',300],['Chilli Chicken',200],['Chilli Chicken Sauce',240],['Chicken Curry Gravy',250],['Mutton Gravy',350],['Mutton Pepper Gravy',350],['Pepper Chicken',220],['Prawn Masala',270],['Kadal Nandu Masala',270],['Egg Gravy',140],['Fish Gravy',320],['Chettinad Chicken Gravy',290]]},
+  {t:'Breads',items:[['Chapati','3 pcs',50],['Parotta','3 pcs',75],['Kuboos','1 pc',20]]}]},
+ {id:'veg',label:'Veg',img:'paneer-tikka',groups:[
+  {t:'Veg Starter',items:[['Paneer 65',180],['Gobi 65',140],['Paneer Manchurian',180],['Gobi Manchurian',150],['Mushroom 65 / Manchurian',180],['Chilli Baby Corn',180],['Chilli Mushroom',180]]},
+  {t:'Veg Gravy',items:[['Paneer Butter Masala',230],['Mushroom Pepper Masala',180],['Baby Corn Masala',180],['Chilli Paneer Masala',240],['Mixed Gravy',250]]}]},
+ {id:'quick',label:'Quick Grabs',img:'fish-finger',groups:[
+  {t:'Quick Grabs',items:[['French Fries',90],['Popcorn Chicken',140],['Bucket Chicken','5 pcs',200],['Bucket Chicken','8 pcs',320],['Crab Lollipop','5 pcs',200],['Fish Finger','5 pcs',200],['Chicken Nuggets','5 pcs',200],['Prawn Finger','5 pcs',200],['Crown Spl. French Fries + Popcorn Chicken',200]]}]},
+ {id:'sweet',label:'Desserts & Mojito',img:'soup',groups:[
+  {t:'Ice Cream',items:[['Brownie Sizzler',140],['Vanilla Double Scoop',120],['Chocolate Double Scoop',120]]},
+  {t:'Mojito',items:[['Blue Lagoon Curaçao',90],['Mint & Lime',90],['Watermelon',90],['Sarbath',80]]}]}
+];
+const SIGNATURE = [
+ ['Chicken Biryani',230,'chicken-biryani'],['Mutton Chukka Biryani',420,'mutton-biryani'],['Grill Biryani',290,'grill-half'],
+ ['Chicken 65 Biryani',270,'chicken-65'],['Prawn Thokku Biryani',399,'prawn-pan'],['Fish Fry Biryani',399,'fish-fry-plate'],
+ ['Tandoori Biryani',290,'tandoori'],['Lollipop Biryani',280,'lollipop'],['Mutton Biryani',330,'biryani-plate'],['Kebab Biryani',399,'seekh-kebab']
+];
+const COMBOS = [
+ {n:1,serves:'1 person · 3 non‑veg',price:'₹499 / ₹599',sub:'Chicken ₹499 · Mutton ₹599',img:'combo-biryani',items:['Chicken Biryani / Mutton Biryani','Chicken 65 (4 pcs)','Fish Finger (2 pcs)','Crab Lollipop (2 pcs)']},
+ {n:2,serves:'1 person · 4 non‑veg',price:'₹599',img:'chicken-65',items:['Chicken Biryani','Chicken 65 (4 pcs)','Fish Finger (2 pcs)','Crab Lollipop (2 pcs)','Prawn Fingers']},
+ {n:3,serves:'1 person · 5 non‑veg',price:'₹699',img:'mutton-biryani',items:['Chicken Biryani','Chicken 65 (4 pcs)','Fish Finger (2 pcs)','Crab Lollipop (2 pcs)','Prawn Fingers','Kaadai 65']},
+ {n:4,serves:'1 person · Sea food',price:'₹699',img:'fish-fry',items:['Chicken Biryani (1)','Fish Finger (2 pcs)','Crab Lollipop (2 pcs)','Fish Fry (1 pc)','Prawn Finger (2 pcs)']},
+ {n:5,serves:'1 person · 4 non‑veg',price:'₹999',img:'prawn-pan',items:['Mutton Chukka / Prawn Thokku / Nandu Thokku Biryani','Chicken 65 (6 pcs)','Fish Finger (2 pcs)','Crab Lollipop (2 pcs)','Grill Quarter (1)','Cool drink pet bottle (1)']},
+ {n:6,serves:'2 persons · 4 non‑veg',price:'₹999',img:'crab-lollipop',items:['Chicken Biryani / Mutton Biryani','Chicken 65 (8 pcs)','Fish Finger (4 pcs)','Crab Lollipop (4 pcs)','Prawn Fingers']},
+ {n:7,serves:'2 persons',price:'₹849',img:'chilli-chicken',items:['Chicken Fried Rice (2)','Grill Half (1)','Chilli Chicken (1)']},
+ {n:8,serves:'4 persons · 5 non‑veg',price:'₹1,999',img:'big-biryani',items:['Chicken Biryani (4)','Chicken 65 (8 pcs)','Prawn or Mutton Chukka','Full Grill','Fish Finger (4 pcs)','Crab Lollipop (4 pcs)','Cool drink pet bottle (1)']}
+];
+const BUCKETS = {
+ Chicken:[['2','3',650,'6 chicken pcs · 3 eggs'],['3','5',950,'9 chicken pcs · 5 eggs'],['5','8',1550,'15 chicken pcs · 8 eggs'],['7','12',2500,'21 chicken pcs · 12 eggs']],
+ Mutton:[['2','3',950,'6 mutton pcs · 3 eggs'],['3','5',1450,'9 mutton pcs · 5 eggs'],['5','8',2500,'15 mutton pcs · 8 eggs'],['7','12',3500,'21 mutton pcs · 12 eggs']]
+};
+// combos & buckets as menu categories
+MENU.splice(1,0,
+ {id:'combos',label:'Crown Combos',img:'combo-biryani',groups:COMBOS.map(c=>({t:'Crown Combo '+c.n,tag:c.serves,price:c.price,note:c.sub,items:c.items}))},
+ {id:'bucket',label:'Bucket Biryani',img:'big-biryani',groups:Object.entries(BUCKETS).map(([k,v])=>({t:k+' Bucket Biryani',note:'Every bucket comes with raita, brinjal & sweet',items:v.map(([kg,pp,pr,d])=>[kg+' KG Bucket · '+pp+' persons',d,pr])}))}
+);
+
+/* ================= UI ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// marquee
+(()=>{const words=['Dum Biryani','Tandoori','Live Grill','Shawarma','Chettinad','Sea Food','Crown Combos','Party Orders','100% Halal'];
+ const s=words.map(w=>`<span>${w}</span>`).join(''); $('#mq').innerHTML=s+s;})();
+
+// signature ring
+(()=>{
+ const ring=$('#ring'), stage=$('#stage'), n=SIGNATURE.length;
+ ring.innerHTML=SIGNATURE.map(([t,p,img])=>`<div class="card"><img src="img/${img}.webp" alt="${esc(t)}" draggable="false"><h3>${esc(t)}</h3><p>₹${p}</p></div>`).join('');
+ const cards=[...ring.children]; let R=0, cw=0;
+ function layout(){ cw=Math.max(170,Math.min(250,stage.clientWidth*.26)); ring.style.setProperty('--cw',cw+'px');
+   R=Math.round((cw+30)/(2*Math.tan(Math.PI/n))); cards.forEach((c,i)=>c.style.transform=`rotateY(${i*360/n}deg) translateZ(${R}px)`);}
+ layout(); addEventListener('resize',layout);
+ let ang=0, vel=-.12, drag=false, lx=0, idle=0;
+ stage.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;stage.setPointerCapture(e.pointerId)});
+ stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lx;lx=e.clientX;vel=dx*.25;ang+=vel;idle=0});
+ const up=()=>{drag=false}; stage.addEventListener('pointerup',up); stage.addEventListener('pointercancel',up);
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ (function tick(){ if(!drag){ idle++; vel+=((reduce?0:-.12)-vel)*.03; ang+=vel; }
+   ring.style.transform=`translateZ(${-R}px) rotateX(-6deg) rotateY(${ang}deg)`;
+   // dim back cards
+   cards.forEach((c,i)=>{const a=((i*360/n+ang)%360+360)%360;const f=Math.cos(a*Math.PI/180);c.style.opacity=(.35+.65*Math.max(0,f)).toFixed(2)});
+   requestAnimationFrame(tick)})();
+})();
+
+// menu
+(()=>{
+ const tabs=$('#tabs'), groups=$('#groups'), pimg=$('#pimg'), pcap=$('#pcap'), q=$('#q');
+ let cur='biryani';
+ tabs.innerHTML=MENU.map(c=>`<button class="tab" role="tab" data-id="${c.id}">${esc(c.label)}</button>`).join('');
+ const hl=(s,k)=>{s=esc(s);if(!k)return s;const i=s.toLowerCase().indexOf(k.toLowerCase());return i<0?s:s.slice(0,i)+'<mark>'+s.slice(i,i+k.length)+'</mark>'+s.slice(i+k.length)};
+ const nm=i=>typeof i==='string'?i:i[0];
+ const row=(it,k)=>{if(typeof it==='string')return `<li class="inc"><span class="n">${hl(it,k)}</span></li>`;const[n,a,b]=it;const sub=b!==undefined?a:null,p=b!==undefined?b:a;
+   return `<li><span class="n">${hl(n,k)}${sub?`<small>${esc(sub)}</small>`:''}</span><span class="d"></span><span class="p">₹${p}</span></li>`};
+ function setVisual(c){ if(pimg.dataset.src===c.img)return; pimg.style.opacity=0; pimg.style.transform='translateZ(60px) rotate(-20deg) scale(.85)';
+   setTimeout(()=>{pimg.src=`img/${c.img}.webp`;pimg.dataset.src=c.img;pimg.alt=c.label;pcap.textContent=c.label.toUpperCase();pimg.style.opacity=1;pimg.style.transform='translateZ(60px)'},250)}
+ function render(){
+   const k=q.value.trim();
+   $$('.tab').forEach(b=>b.classList.toggle('on',!k&&b.dataset.id===cur));
+   if(k){
+     const out=[];MENU.forEach(c=>c.groups.forEach(g=>{const kk=k.toLowerCase();const its=g.t.toLowerCase().includes(kk)?g.items:g.items.filter(i=>nm(i).toLowerCase().includes(kk));if(its.length)out.push({t:g.t,c:c.label,items:its,img:c.img,price:g.price})}));
+     groups.innerHTML=out.length?out.map(g=>`<div class="group"><h3>${esc(g.t)} <small>${esc(g.c)}</small>${g.price?`<span class="gp">${esc(g.price)}</span>`:''}</h3><ul class="items">${g.items.map(i=>row(i,k)).join('')}</ul></div>`).join(''):`<p class="empty">No dish found for “${esc(k)}”.</p>`;
+     if(out[0]) setVisual(MENU.find(c=>c.label===out[0].c));
+   } else {
+     const c=MENU.find(c=>c.id===cur); setVisual(c);
+     groups.innerHTML=c.groups.map(g=>`<div class="group"><h3>${esc(g.t)}${g.tag?` <small>${esc(g.tag)}</small>`:''}${g.price?`<span class="gp">${esc(g.price)}</span>`:''}</h3>${g.note?`<p class="note">${esc(g.note)}</p>`:''}<ul class="items">${g.items.map(i=>row(i)).join('')}</ul></div>`).join('');
+   }
+   groups.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:500,easing:'cubic-bezier(.2,.7,.2,1)'});
+ }
+ tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;cur=b.dataset.id;q.value='';render()});
+ q.addEventListener('input',render);
+ render();
+})();
+
+// buckets
+$('#bucketGrid').innerHTML=Object.entries(BUCKETS).map(([k,v])=>`<div class="bcol reveal"><h4>${k}</h4>${v.map(([kg,pp,pr,d])=>`<div class="btier"><div class="kg">${kg}<small>KG</small></div><div><b>${pp} PERSONS</b><span>${esc(d)}</span></div><div class="price">₹${pr.toLocaleString('en-IN')}</div></div>`).join('')}</div>`).join('');
+// combos
+$('#combosGrid').innerHTML=COMBOS.map(c=>`
+ <div class="flip reveal" tabindex="0" role="button" aria-label="Crown Combo ${c.n}, ${esc(c.price)}"><div class="flip-in">
+  <div class="face front"><span class="num">CROWN COMBO ${String(c.n).padStart(2,'0')}</span><img src="img/${c.img}.webp" alt="" loading="lazy">
+   <h3>Combo ${c.n}</h3><div class="meta"><span>Serves ${esc(c.serves)}</span><span class="price">${esc(c.price)}</span></div><p class="flip-hint">Tap to reveal ↻</p></div>
+  <div class="face back"><span class="num">CROWN COMBO ${String(c.n).padStart(2,'0')}</span><h3>Serves ${esc(c.serves)}</h3>
+   <ul>${c.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>${c.sub?`<p style="font-size:13px;font-weight:600">${esc(c.sub)}</p>`:''}<div class="price">${esc(c.price)}</div></div>
+ </div></div>`).join('');
+$$('.flip').forEach(f=>{const t=()=>f.classList.toggle('on');f.addEventListener('click',()=>{if(!matchMedia('(hover:hover)').matches)t()});f.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}})});
+
+// tilt
+$$('[data-tilt]').forEach(el=>{
+ el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  el.style.setProperty('--ry',(x*16)+'deg');el.style.setProperty('--rx',(-y*16)+'deg')});
+ el.addEventListener('pointerleave',()=>{el.style.setProperty('--ry','0deg');el.style.setProperty('--rx','0deg')});
+});
+
+// reveal
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+$$('.reveal').forEach((el,i)=>{el.style.transitionDelay=(i%4*.08)+'s';io.observe(el)});
+
+// nav
+const hdr=$('#top'), cb=$('#callbar');
+addEventListener('scroll',()=>{const y=scrollY;hdr.classList.toggle('scrolled',y>40);cb.classList.toggle('show',y>innerHeight*.7)},{passive:true});
+$('#burger').onclick=()=>$('#drawer').classList.add('open');
+$('#dx').onclick=()=>$('#drawer').classList.remove('open');
+$$('#drawer a').forEach(a=>a.onclick=()=>$('#drawer').classList.remove('open'));
+setTimeout(()=>$('#loader').classList.add('done'),4000); // safety
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const canvas=document.getElementById('gl');
+const mobile=matchMedia('(max-width:960px)').matches;
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.15;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+
+const scene=new THREE.Scene();
+scene.fog=new THREE.FogExp2(0x0b0304,.045);
+const camera=new THREE.PerspectiveCamera(35,1,.1,100); camera.position.set(0,0.4,9);
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
+
+/* ---------- materials ---------- */
+const gold=new THREE.MeshStandardMaterial({color:0xf2c260,metalness:1,roughness:.22,envMapIntensity:1.4,side:THREE.DoubleSide});
+const goldDark=new THREE.MeshStandardMaterial({color:0xb7832a,metalness:1,roughness:.35,side:THREE.DoubleSide});
+const ruby=new THREE.MeshPhysicalMaterial({color:0xc0102a,metalness:.1,roughness:.05,clearcoat:1,clearcoatRoughness:.05,emissive:0x3a0008,emissiveIntensity:.6,envMapIntensity:2});
+const emerald=new THREE.MeshPhysicalMaterial({color:0x0f8a4a,metalness:.1,roughness:.05,clearcoat:1,emissive:0x02240f,emissiveIntensity:.6,envMapIntensity:2});
+const pearl=new THREE.MeshPhysicalMaterial({color:0xfff6e6,roughness:.18,metalness:0,clearcoat:1,sheen:1,sheenColor:new THREE.Color(0xffe2b0),envMapIntensity:1.6});
+const velvet=new THREE.MeshPhysicalMaterial({color:0x6a0a14,roughness:.85,sheen:1,sheenRoughness:.5,sheenColor:new THREE.Color(0xff4d5e)});
+
+/* ---------- crown (royal two-tone, after reference) ---------- */
+const silver=new THREE.MeshStandardMaterial({color:0xeef1f7,metalness:1,roughness:.2,envMapIntensity:2,side:THREE.DoubleSide});
+const sapphire=new THREE.MeshPhysicalMaterial({color:0x2350d8,metalness:.1,roughness:.04,clearcoat:1,emissive:0x061440,emissiveIntensity:.7,envMapIntensity:2.2});
+const amethyst=new THREE.MeshPhysicalMaterial({color:0x9a45e0,metalness:.1,roughness:.04,clearcoat:1,emissive:0x220a40,emissiveIntensity:.7,envMapIntensity:2.2});
+velvet.color.set(0x2a0508);
+const crown=new THREE.Group();
+const TOP=.25, BOT=-.45, BR=1;
+// engraved gold band (displaced cylinder)
+const bandGeo=new THREE.CylinderGeometry(BR*1.02,BR,TOP-BOT,256,24,true);
+{const p=bandGeo.attributes.position,v=new THREE.Vector3();
+ for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const th=Math.atan2(v.z,v.x);const yy=(v.y+(TOP-BOT)/2)/(TOP-BOT);
+  const d=1+.006*Math.sin(th*80)*Math.sin(yy*Math.PI*8)+.003*Math.cos(th*160);
+  p.setXYZ(i,v.x*d,v.y+(TOP+BOT)/2,v.z*d)}
+ bandGeo.computeVertexNormals();}
+crown.add(new THREE.Mesh(bandGeo,gold));
+const bandIn=new THREE.Mesh(new THREE.CylinderGeometry(BR*.97,BR*.95,TOP-BOT,96,1,true),goldDark); bandIn.position.y=(TOP+BOT)/2; crown.add(bandIn);
+// rims + bead rows
+for(const [y,tr] of [[BOT,.06],[TOP,.045],[-.1-.16,.022],[-.1+.16,.022]]){const r=new THREE.Mesh(new THREE.TorusGeometry(BR*1.0+(y===TOP?.02:0),tr,20,180),gold);r.rotation.x=Math.PI/2;r.position.y=y;crown.add(r)}
+const beadGeo=new THREE.SphereGeometry(.024,12,8);
+for(const [y,rr,n] of [[BOT+.075,1.015,96],[TOP-.06,1.03,96]])for(let k=0;k<n;k++){const th=k/n*Math.PI*2;const b=new THREE.Mesh(beadGeo,gold);b.position.set(Math.cos(th)*rr,y,Math.sin(th)*rr);crown.add(b)}
+// cabochon stones with bezels
+const gemGeo=new THREE.SphereGeometry(1,32,16), bezGeo=new THREE.TorusGeometry(1,.16,10,40);
+const NG=10;
+for(let k=0;k<NG;k++){const th=k/NG*Math.PI*2,x=Math.cos(th),z=Math.sin(th);
+ const big=k%2===0; const g=new THREE.Mesh(gemGeo,big?sapphire:amethyst);
+ const sx=big?.085:.065, sy=big?.11:.08; g.scale.set(sx,sy,.05);
+ g.position.set(x*1.04,-.1,z*1.04); g.rotation.y=Math.PI/2-th; crown.add(g);
+ const bz=new THREE.Mesh(bezGeo,gold); bz.scale.set(sx*1.05,sy*1.05,.25); bz.position.copy(g.position); bz.rotation.y=Math.PI/2-th; crown.add(bz);
+ // silver rosettes between stones
+ const th2=(k+.5)/NG*Math.PI*2; const ro=new THREE.Mesh(new THREE.SphereGeometry(.035,16,10),silver); ro.position.set(Math.cos(th2)*1.03,-.1,Math.sin(th2)*1.03); crown.add(ro);
+ for(let q=0;q<4;q++){const a=q/4*Math.PI*2;const pt=new THREE.Mesh(beadGeo,gold);pt.position.set(Math.cos(th2)*1.03-Math.sin(th2)*Math.cos(a)*.06,-.1+Math.sin(a)*.06,Math.sin(th2)*1.03+Math.cos(th2)*Math.cos(a)*.06);crown.add(pt)}
+}
+// silver leaf crest (fleuron) around the top
+const leaf=new THREE.Shape();
+leaf.moveTo(0,0);leaf.bezierCurveTo(.09,.05,.1,.16,.05,.22);leaf.bezierCurveTo(.03,.27,.012,.31,0,.36);
+leaf.bezierCurveTo(-.012,.31,-.03,.27,-.05,.22);leaf.bezierCurveTo(-.1,.16,-.09,.05,0,0);
+const side=new THREE.Shape();
+side.moveTo(0,0);side.bezierCurveTo(.06,.02,.13,.06,.15,.14);side.bezierCurveTo(.16,.19,.11,.21,.09,.17);side.bezierCurveTo(.07,.12,.04,.08,0,.06);side.lineTo(0,0);
+const ex={depth:.02,bevelEnabled:true,bevelThickness:.008,bevelSize:.008,bevelSegments:2,curveSegments:16};
+const leafGeo=new THREE.ExtrudeGeometry(leaf,ex), sideGeo=new THREE.ExtrudeGeometry(side,ex);
+const NL=16;
+for(let k=0;k<NL;k++){const th=(k+.5)/NL*Math.PI*2;
+ const g=new THREE.Group(); g.position.set(Math.cos(th)*.99,TOP-.02,Math.sin(th)*.99); g.rotation.order='YXZ'; g.rotation.y=Math.PI/2-th; g.rotation.x=-.22;
+ const big=k%2===0, sc=big?1.45:1.05;
+ const c=new THREE.Mesh(leafGeo,silver); c.scale.setScalar(sc); g.add(c);
+ const r=new THREE.Mesh(sideGeo,silver); r.scale.setScalar(sc); g.add(r);
+ const l=new THREE.Mesh(sideGeo,silver); l.scale.set(-sc,sc,sc); g.add(l);
+ const gm=new THREE.Mesh(gemGeo,big?amethyst:sapphire); gm.scale.set(.03*sc,.04*sc,.02); gm.position.set(0,.13*sc,.03); g.add(gm);
+ crown.add(g)}
+// dark velvet interior
+const cap=new THREE.Mesh(new THREE.SphereGeometry(.92,48,24,0,Math.PI*2,0,Math.PI/2),velvet); cap.scale.y=.75; cap.position.y=-.05; crown.add(cap);
+// two-tone arches: silver ribbon with gold edges and jewelled spine
+const NA=8;
+for(let k=0;k<NA;k++){const th=k/NA*Math.PI*2,cx=Math.cos(th),cz=Math.sin(th),L=new THREE.Vector3(-cz,0,cx);
+ const P=(r,y)=>new THREE.Vector3(r*cx,y,r*cz);
+ const curve=new THREE.CatmullRomCurve3([P(1.0,.2),P(1.12,.58),P(1.04,.98),P(.66,1.2),P(.3,1.12),P(.07,1.16)]);
+ const N=80,pos=[],idx=[];
+ for(let i=0;i<=N;i++){const t=i/N,pt=curve.getPoint(t),w=.09-.045*t;
+  const a=pt.clone().addScaledVector(L,w),b=pt.clone().addScaledVector(L,-w);pos.push(a.x,a.y,a.z,b.x,b.y,b.z);
+  if(i<N){const o=i*2;idx.push(o,o+1,o+2,o+1,o+3,o+2)}}
+ const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));rg.setIndex(idx);rg.computeVertexNormals();
+ crown.add(new THREE.Mesh(rg,silver));
+ for(const sgn of[1,-1]){const pts=[];for(let i=0;i<=40;i++){const t=i/40;pts.push(curve.getPoint(t).addScaledVector(L,sgn*(.09-.045*t)))}
+  crown.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),60,.016,8),gold))}
+ for(let i=1;i<9;i++){const t=i/9,pt=curve.getPoint(t),n=curve.getTangent(t);
+  const out=new THREE.Vector3(cx,0,cz).multiplyScalar(Math.cos(t*Math.PI*.9)).add(new THREE.Vector3(0,1,0).multiplyScalar(Math.sin(t*Math.PI*.9))).normalize();
+  const st=new THREE.Mesh(gemGeo,i%3===1?sapphire:(i%3===2?amethyst:gold)); st.scale.setScalar(i%3===0?.026:.032); st.position.copy(pt).addScaledVector(out,.012); crown.add(st)}
+}
+// monde (orb) and jewelled finial
+const col=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,.22,32),gold); col.position.y=1.24; crown.add(col);
+const orb=new THREE.Mesh(new THREE.SphereGeometry(.17,48,24),silver); orb.position.y=1.48; crown.add(orb);
+const eq=new THREE.Mesh(new THREE.TorusGeometry(.172,.022,12,64),gold); eq.rotation.x=Math.PI/2; eq.position.y=1.48; crown.add(eq);
+const mer=new THREE.Mesh(new THREE.TorusGeometry(.172,.018,12,64),gold); mer.position.y=1.48; crown.add(mer);
+const ped=new THREE.Mesh(new THREE.CylinderGeometry(.04,.06,.1,24),gold); ped.position.y=1.69; crown.add(ped);
+const finial=new THREE.Mesh(new THREE.OctahedronGeometry(.1,0),sapphire); finial.scale.set(.8,1.4,.8); finial.position.y=1.85; crown.add(finial);
+const fset=new THREE.Mesh(new THREE.TorusGeometry(.065,.018,10,32),gold); fset.rotation.x=Math.PI/2; fset.position.y=1.75; crown.add(fset);
+for(let q=0;q<4;q++){const a=q/4*Math.PI*2;const b=new THREE.Mesh(beadGeo,gold);b.scale.setScalar(1.3);b.position.set(Math.cos(a)*.17,1.48,Math.sin(a)*.17);crown.add(b)}
+crown.position.y=-.2;
+const crownRig=new THREE.Group(); crownRig.add(crown); scene.add(crownRig);
+
+// glow halo behind crown
+const haloTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const gr=g.createRadialGradient(128,128,0,128,128,128);
+ gr.addColorStop(0,'rgba(255,190,90,.55)');gr.addColorStop(.35,'rgba(200,60,40,.18)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,256,256);return new THREE.CanvasTexture(c)})();
+const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));
+halo.scale.set(7,7,1); halo.position.z=-1.2; crownRig.add(halo);
+
+/* ---------- lights ---------- */
+scene.add(new THREE.AmbientLight(0x5a2a20,.6));
+const key=new THREE.SpotLight(0xffd59a,60,30,Math.PI/5,.6); key.position.set(3,6,6); scene.add(key);
+const rimL=new THREE.PointLight(0xff3040,25,20); rimL.position.set(-4,1,-3); scene.add(rimL);
+const warm=new THREE.PointLight(0xff9a3c,18,14); warm.position.set(2,-2,3); scene.add(warm);
+
+/* ---------- particles: gold dust + rising embers ---------- */
+const dot=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,0,32,32,32);
+ gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,220,150,.8)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+function cloud(N,spread,size,color){
+ const g=new THREE.BufferGeometry(), pos=new Float32Array(N*3), sp=new Float32Array(N);
+ for(let i=0;i<N;i++){pos[i*3]=(Math.random()-.5)*spread.x;pos[i*3+1]=(Math.random()-.5)*spread.y;pos[i*3+2]=(Math.random()-.5)*spread.z-2;sp[i]=.3+Math.random()}
+ g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.userData.sp=sp;
+ const m=new THREE.PointsMaterial({size,map:dot,color,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.9,sizeAttenuation:true});
+ const pts=new THREE.Points(g,m); scene.add(pts); return pts;}
+const dust=cloud(mobile?600:1400,{x:22,y:16,z:14},.06,0xffd27a);
+const embers=cloud(mobile?160:360,{x:16,y:14,z:8},.11,0xff7a35);
+
+/* ---------- scroll choreography ---------- */
+const poses={ // x,y are fractions of visible half-size at depth z
+ hero:{x:.42,y:.05,z:0,s:1.15,o:1}, side:{x:.62,y:.1,z:-6,s:1.1,o:.26}, 'side-l':{x:-.62,y:.1,z:-6,s:1.1,o:.26},
+ far:{x:.7,y:-.25,z:-8,s:1.1,o:.18}, center:{x:0,y:.05,z:-7,s:1.3,o:.28}
+};
+const mobilePose={hero:{x:0,y:.5,z:0,s:.72,o:1}};
+const secs=[...document.querySelectorAll('[data-crown]')];
+let W=1,H=1;
+function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix()}
+resize(); addEventListener('resize',resize);
+function halfWidthAt(z){const d=camera.position.z-z;return Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*d*camera.aspect}
+function halfHeightAt(z){const d=camera.position.z-z;return Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*d}
+function targetPose(){
+ const mid=H/2; let best=null,bd=1e9,second=null,sd=1e9;
+ for(const s of secs){const r=s.getBoundingClientRect();const c=Math.min(Math.max(mid,r.top),r.bottom);const d=Math.abs(c-mid);
+  if(d<bd){second=best;sd=bd;best=s;bd=d}else if(d<sd){second=s;sd=d}}
+ const get=s=>{const k=s.dataset.crown;return (mobile&&mobilePose[k])||poses[k]};
+ return get(best);
+}
+const cur={x:.42,y:.05,z:0,s:1.15,o:1};
+const fadeMats=[gold,goldDark,silver,sapphire,amethyst,velvet]; fadeMats.forEach(m=>{m.transparent=true}); let mx=0,my=0;
+addEventListener('pointermove',e=>{mx=e.clientX/W-.5;my=e.clientY/H-.5},{passive:true});
+
+/* ---------- loop ---------- */
+const clock=new THREE.Clock(); let spinV=0, lastY=scrollY;
+function frame(){
+ const dt=Math.min(clock.getDelta(),.05), t=clock.elapsedTime;
+ const tp=targetPose(); const k=1-Math.pow(.0015,dt);
+ for(const a of['x','y','z','s','o'])cur[a]+=((tp[a]*(a==='o'&&mobile&&tp.o<1?.7:1))-cur[a])*k;
+ const hw=halfWidthAt(cur.z), hh=halfHeightAt(cur.z);
+ crownRig.position.set(cur.x*hw, cur.y*hh + Math.sin(t*1.1)*.08, cur.z);
+ for(const m of fadeMats){m.opacity=cur.o; m.depthWrite=cur.o>.95}
+ crownRig.scale.setScalar(cur.s*(mobile?.9:1));
+ const dy=scrollY-lastY; lastY=scrollY; spinV+= dy*.0006; spinV*=.92;
+ crown.rotation.y+= (reduce?0:.25*dt)+spinV;
+ crown.rotation.x+=((.28+my*.35)-crown.rotation.x)*.05;
+ crown.rotation.z+=((-mx*.25)-crown.rotation.z)*.05;
+ halo.material.opacity=cur.o;
+ camera.position.x+=(mx*.6-camera.position.x)*.04; camera.position.y+=(.4-my*.4-camera.position.y)*.04; camera.lookAt(0,0,0);
+ // particles
+ for(const [pts,up] of [[dust,.08],[embers,.5]]){
+  const p=pts.geometry.attributes.position, sp=pts.geometry.userData.sp;
+  for(let i=0;i<p.count;i++){let y=p.getY(i)+up*sp[i]*dt*(reduce?0:1);if(y>8)y=-8;p.setY(i,y);p.setX(i,p.getX(i)+Math.sin(t*.6+i)*.0015)}
+  p.needsUpdate=true;
+ }
+ dust.rotation.y=t*.02 + scrollY*.0002;
+ embers.material.opacity=.55+.35*Math.sin(t*3);
+ rimL.position.x=Math.sin(t*.5)*5; warm.position.z=3+Math.cos(t*.7)*2;
+ renderer.render(scene,camera);
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+setTimeout(()=>document.getElementById('loader').classList.add('done'),600);
+</script>
+</body>
+</html>
